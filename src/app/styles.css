@@ -1,0 +1,499 @@
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import 'tailwindcss';
+
+/* Load the three upstream subsets that contain the catalog's kana, rather
+   than emitting the complete Japanese font (including thousands of kanji). */
+@font-face {
+  font-family: 'Noto Sans JP';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/noto-sans-jp/files/noto-sans-jp-119-400-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+3041-307F, U+3081-308F, U+3091-3093, U+30A1-30E1, U+30E3-30ED,
+    U+30EF-30F0, U+30F2-30F4;
+}
+
+@font-face {
+  font-family: 'Noto Sans JP';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/noto-sans-jp/files/noto-sans-jp-115-400-normal.woff2')
+    format('woff2');
+  unicode-range: U+3080;
+}
+
+@font-face {
+  font-family: 'Noto Sans JP';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/noto-sans-jp/files/noto-sans-jp-116-400-normal.woff2')
+    format('woff2');
+  unicode-range: U+30E2;
+}
+
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-kana: 'Noto Sans JP', sans-serif;
+  --color-mocha: #211c19;
+  --color-line: #3b322c;
+  --color-line-strong: #756759;
+  --color-ink: #e9dfd3;
+  --color-muted: #b6a79b;
+  --color-hiragana: #c5a27d;
+  --color-katakana: #a0a58a;
+  --color-coral: #fa8c94;
+}
+
+@layer base {
+  :root {
+    scroll-padding-bottom: calc(var(--selection-footer-height, 0px) + 1rem);
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-mocha);
+    color-scheme: dark;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Keep normal editing available inside answer fields and editable areas. */
+  input,
+  textarea,
+  [contenteditable=''],
+  [contenteditable='true' i],
+  [contenteditable='plaintext-only' i] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: #c5a27d40;
+    color: var(--color-ink);
+  }
+}
+
+.kana-layer {
+  --kana-active-color: var(--selection-color);
+}
+
+.kana-back {
+  --kana-active-color: var(--color-katakana);
+}
+
+.kana-feedback[data-feedback] .kana-layer {
+  animation-duration: var(--kana-feedback-duration);
+  animation-delay: var(--kana-feedback-delay);
+  animation-timing-function: ease-out;
+  animation-fill-mode: backwards;
+}
+
+.kana-feedback[data-feedback] {
+  animation: kana-tap var(--kana-feedback-duration) ease-out
+    var(--kana-feedback-delay) backwards;
+}
+
+.kana-feedback[data-feedback='select'] .kana-layer {
+  animation-name: kana-select;
+}
+
+.kana-feedback[data-feedback='deselect'] .kana-layer {
+  animation-name: kana-deselect;
+}
+
+@keyframes kana-select {
+  from {
+    background-color: var(--color-mocha);
+    border-color: var(--color-line-strong);
+    color: var(--color-muted);
+  }
+  1%,
+  to {
+    background-color: var(--kana-active-color);
+    border-color: var(--kana-active-color);
+    color: var(--color-mocha);
+  }
+}
+
+@keyframes kana-deselect {
+  from {
+    background-color: var(--kana-active-color);
+    border-color: var(--kana-active-color);
+    color: var(--color-mocha);
+  }
+  1%,
+  to {
+    background-color: var(--color-mocha);
+    border-color: var(--color-line-strong);
+    color: var(--color-muted);
+  }
+}
+
+/* Switch foreground and background together: cross-fading both would briefly
+   erase the kana at the midpoint. The small tap supplies the soft transition. */
+@keyframes kana-tap {
+  from,
+  to {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kana-feedback[data-feedback],
+  .kana-feedback[data-feedback] .kana-layer {
+    animation: none;
+  }
+}
+
+.training-control {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.training-control:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+.training-page {
+  min-height: calc(100dvh - 80px);
+  display: flex;
+  flex-direction: column;
+  padding-block: 8px 32px;
+}
+.training-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.training-toolbar-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.training-toolbar-action:hover {
+  color: var(--color-ink);
+  background: #e9dfd308;
+}
+.training-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 260px;
+  padding-bottom: min(8dvh, 72px);
+}
+.training-window {
+  --kana-step: 7.5rem;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  height: 184px;
+  margin-bottom: 20px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12%,
+    black 88%,
+    transparent
+  );
+}
+.training-tagline {
+  margin-bottom: 12px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+.training-track {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+.training-kana {
+  position: absolute;
+  width: var(--kana-step);
+  margin-left: calc(var(--kana-step) / -2);
+  margin-top: -3rem;
+  text-align: center;
+  font-family: var(--font-kana);
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--color-muted);
+  transition: transform 180ms ease-out;
+  white-space: nowrap;
+}
+.training-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 6rem;
+  transform: scale(0.7);
+  opacity: 0.7;
+  transition:
+    transform 180ms ease-out,
+    opacity 180ms ease-out,
+    color 180ms ease-out;
+}
+.training-kana[data-compound='true'] .training-glyph {
+  font-size: 0.72em;
+}
+.training-kana.is-current .training-glyph {
+  color: var(--color-ink);
+  opacity: 1;
+  transform: scale(1);
+}
+.training-kana.is-current::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-hiragana);
+}
+.training-kana.is-correct {
+  opacity: 0.45;
+}
+.training-kana.is-wrong {
+  color: var(--color-coral);
+}
+.training-kana.is-wrong .training-glyph {
+  opacity: 1;
+}
+.training-reading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  font: 14px var(--font-sans);
+}
+.training-mark {
+  position: absolute;
+  bottom: -20px;
+  left: 0;
+  right: 0;
+  font: 12px var(--font-sans);
+}
+.training-answer {
+  width: min(100%, 380px);
+  margin-inline: auto;
+}
+.training-answer-field {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: #e9dfd306;
+  transition:
+    border-color 140ms ease-out,
+    background-color 140ms ease-out;
+}
+.training-answer-field[data-submit='true'] {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+.training-answer-field[data-submit='true']::before {
+  content: '';
+}
+.training-answer-field:focus-within {
+  border-color: var(--color-hiragana);
+  background: #e9dfd30a;
+}
+.training-answer-field input::placeholder {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.training-submit {
+  display: grid;
+  place-items: center;
+  padding-inline: 0;
+  margin-right: 4px;
+}
+.training-submit:hover {
+  color: var(--color-ink);
+  background: #e9dfd308;
+}
+.training-hint {
+  margin-top: 12px;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-muted);
+}
+.training-settings {
+  width: min(28rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  margin: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  color: var(--color-ink);
+  background: var(--color-mocha);
+  box-shadow: 0 16px 64px #0005;
+}
+.training-settings::backdrop {
+  background: #130f0bcc;
+}
+.training-page[data-keyboard='true'] {
+  padding-bottom: calc(var(--training-keyboard-height, 172px) + 12px);
+}
+.training-page[data-keyboard='true'] .training-stage {
+  justify-content: flex-end;
+  min-height: 240px;
+  padding-bottom: 12px;
+}
+.training-page[data-keyboard='true'] .training-window {
+  --kana-step: 5.5rem;
+  height: 144px;
+  margin-bottom: 12px;
+}
+.training-page[data-keyboard='true'] .training-kana {
+  font-size: 3.5rem;
+}
+.training-page[data-keyboard='true'] .training-answer {
+  width: min(100%, 340px);
+}
+.touch-keyboard {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 0;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-mocha);
+  padding: 8px max(6px, env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+}
+.touch-keyboard-keys {
+  max-width: 540px;
+  margin: auto;
+  display: grid;
+  gap: 6px;
+}
+.touch-keyboard-row {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 4px;
+}
+.touch-keyboard-row-1 {
+  padding-inline: 5%;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+}
+.touch-key {
+  grid-column: span 2;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 5px;
+  background: #2d2621;
+  color: var(--color-ink);
+  box-shadow: 0 2px 0 #171310;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+.touch-key-action {
+  grid-column: span 3;
+}
+.touch-key-confirm {
+  background: var(--color-hiragana);
+  color: var(--color-mocha);
+  border-color: var(--color-hiragana);
+}
+.touch-key:enabled:active {
+  background: var(--color-line-strong);
+  box-shadow: none;
+}
+.touch-key:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.touch-key:disabled {
+  opacity: 0.4;
+}
+@media (max-height: 650px) {
+  .training-page[data-keyboard='true'] .training-stage {
+    padding-bottom: 4px;
+  }
+  .training-page[data-keyboard='true'] .training-window {
+    margin-bottom: 4px;
+  }
+  .training-page[data-keyboard='true'] .training-answer input {
+    min-height: 48px;
+  }
+  .training-page[data-keyboard='true'] .training-hint {
+    margin-top: 8px;
+  }
+}
+/* Short landscape screens put practice beside the keyboard instead of under it. */
+@media (min-width: 560px) and (max-height: 500px) {
+  :root:has(.training-page[data-keyboard='true']) header {
+    min-height: 44px;
+  }
+  :root:has(.training-page[data-keyboard='true']) header a,
+  :root:has(.training-page[data-keyboard='true']) header img {
+    width: 40px;
+    height: 40px;
+  }
+  .training-page[data-keyboard='true'] {
+    width: 46%;
+    margin-inline: 0;
+    min-height: calc(100dvh - 44px);
+    padding: 0 12px 12px;
+  }
+  .training-page[data-keyboard='true'] .training-stage {
+    justify-content: center;
+    padding-bottom: 0;
+  }
+  .training-page[data-keyboard='true'] .training-window {
+    --kana-step: 5rem;
+    height: 128px;
+  }
+  .training-page[data-keyboard='true'] input {
+    font-size: 1rem;
+  }
+  .training-page[data-keyboard='true'] .touch-keyboard {
+    left: 46%;
+    border-top: 0;
+  }
+}
+.training-settings input:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .training-kana,
+  .training-glyph,
+  .training-answer-field {
+    transition: none;
+  }
+}
