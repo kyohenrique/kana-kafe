@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router'
 import { I18nextProvider } from 'react-i18next'
 import { App } from './app/App'
 import { createAppI18n } from './i18n'
+import { registerOffline } from './offline/register'
 import { PreferencesProvider } from './shared/preferences/PreferencesProvider'
 import {
   browserStorage,
@@ -38,3 +39,4 @@ async function bootstrap() {
 }
 
 void bootstrap()
+registerOffline()
