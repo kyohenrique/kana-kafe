@@ -11,6 +11,7 @@ import { TrainingAudio } from './TrainingAudio'
 import { useAnswerKeyboard } from './useAnswerKeyboard'
 import { TouchKeyboard } from './TouchKeyboard'
 import { useTouchKeyboard } from './useTouchKeyboard'
+import { formatAccuracy } from './formatAccuracy'
 import { formatDuration } from './formatDuration'
 import { Icon } from '../../shared/ui/Icon'
 
@@ -302,10 +303,10 @@ export function TrainingPage({ settingsOpen }: { settingsOpen: boolean }) {
                   {t('training.summary.firstTry')}
                 </dt>
                 <dd className="mt-1 text-xl tabular-nums">
-                  {new Intl.NumberFormat(i18n.resolvedLanguage, {
-                    style: 'percent',
-                    maximumFractionDigits: 0,
-                  }).format(summary.firstAttemptCorrectPercent / 100)}
+                  {formatAccuracy(
+                    summary.firstAttemptCorrectPercent,
+                    i18n.resolvedLanguage,
+                  )}
                   <span className="block text-xs text-muted">
                     {t('training.summary.ofTotal', {
                       correct: summary.firstAttemptCorrectCount,

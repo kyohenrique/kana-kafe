@@ -31,7 +31,24 @@ describe('romaji answers', () => {
     },
   )
 
-  it.each(['sh i', 'sh-i', 'し', 'ｓｈｉ', 'shí', 'shi!', 'chi'])(
+  it.each(['ｓｈｉ', 'ＳＨＩ', 'Ｓｈi', '\u3000ｓｉ\u3000'])(
+    'accepts full-width letters from a Japanese keyboard: %s',
+    (answer) => {
+      expect(evaluateAnswer(shi, answer)?.correct).toBe(true)
+    },
+  )
+
+  it.each([
+    'sh i',
+    'sh-i',
+    'し',
+    'シ',
+    'ｃｈｉ',
+    'ｓｈｉ！',
+    'shí',
+    'shi!',
+    'chi',
+  ])(
     'does not silently turn an unregistered answer into a match: %s',
     (answer) => {
       expect(evaluateAnswer(shi, answer)?.correct).toBe(false)
